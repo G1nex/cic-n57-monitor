@@ -2,6 +2,12 @@
 
 Versions follow `N57_VERSION` in `include/n57/core.h`.
 
+## 0.9.3 - Oil temperature as in the instrument cluster
+
+- On the M47, M57, M67, N47 and N57 diesels with DDE 6 or DDE 7, oil temperature is now the value the engine ECU sends to the
+  instrument cluster. It used to come from the oil level sensor or from a separate sensor, several degrees off or wrong
+  (issues 28 and 33).
+
 ## 0.9.2 - The CSV log goes on without the app in front
 
 - The CSV log no longer stops 20 seconds after leaving the app, or when the camera, PDC or another page covers it for longer. It

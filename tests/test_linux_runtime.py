@@ -150,7 +150,7 @@ class RuntimeTests(unittest.TestCase):
                 if q[8:12]=='4232':return '7f2c31'          # the pedal does not exist at all
                 state['did']=q[8:];return '6c01f303'
             if q=='22f303':
-                entries=state['did'];plausible={'4cf0':'8000','4517':'2710','45d4':'8000','48a5':'5556','44f8':'5556','44fa':'5556','44ed':'5556',
+                entries=state['did'];plausible={'4cf0':'8000','428e':'6b30','45d4':'8000','48a5':'5556','44f8':'5556','44fa':'5556','44ed':'5556',
                     '5591':'8000','5592':'8000','5593':'8000','5594':'8000','44bd':'0000','44be':'0000','44bf':'00000000'}
                 return '62f303'+''.join(plausible.get(entries[i:i+4],'20'*int(entries[i+6:i+8],16)) for i in range(0,len(entries),8))
             return '7f%s31'%q[:2]
@@ -191,9 +191,9 @@ class RuntimeTests(unittest.TestCase):
             log.seek(0);text=log.read().decode(errors='replace');log.close()
         if errors:raise errors[0]
         self.assertIn('ECU index=0F17B0 profile=D73N57E0',text)
-        self.assertEqual(requests.count('224517'),1,text)              # direct read asked once
-        self.assertGreaterEqual(requests.count('2c01f30345170102'),1,text)  # then through F303, alone and with others
-        self.assertTrue(any(len(q)>16 and '45170102' in q for q in requests if q.startswith('2c01f303')),text)
+        self.assertEqual(requests.count('22428e'),1,text)              # direct read asked once
+        self.assertGreaterEqual(requests.count('2c01f303428e0102'),1,text)  # then through F303, alone and with others
+        self.assertTrue(any(len(q)>16 and '428e0102' in q for q in requests if q.startswith('2c01f303')),text)
         self.assertFalse(any(len(q)>16 and '42320102' in q for q in requests),'a missing value joined a group')
         self.assertEqual(requests.count('2c01f30342320102'),2,text)    # pedal: disabled after two refusals
         self.assertIn('disabled',text)
@@ -359,7 +359,7 @@ class RuntimeTests(unittest.TestCase):
         """E90 diesel (D73N57B0): 2C 10 <id>... answers the values in order. This one refuses more than eight ids."""
         session=self.out/'ids';session.mkdir();data=self.out/'ids-data';data.mkdir()
         ui=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM);ui.bind(str(session/'ui'));ui.settimeout(.2)
-        ids={'1881':'0e10','0005':'7d','0458':'4650','0454':'0000','0c1c':'8000','076d':'4000','07d1':'6400'}
+        ids={'1881':'0e10','0005':'7d','01ba':'81cd','0c1c':'8000','076d':'4000','07d1':'6400'}
         requests=[];errors=[];done=threading.Event()
         server=socket.socket();server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
         server.bind(('127.0.0.1',10200));server.listen(4);server.settimeout(.2);self.start_service()

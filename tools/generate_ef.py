@@ -192,25 +192,32 @@ def generate(item):
     try:
         available={r.get('JOBNAME') for r in b.run('_JOBS')['results']}
         if 'STATUS_MESSWERTE' in available:probe('STATUS_MESSWERTE','',32)
+        rows_of=[r for name,tab in tables(path,{'SG_FUNKTIONEN' if uds else 'MESSWERTETAB'}) for r in tab]
+        # Diesel: 'Toel' is the oil temperature the DDE sends on the bus, so the one the instrument cluster shows.
+        # The other oil values are the level sensor's or a sensor many engines do not have (issues 28 and 33).
+        bus_oil=next((r for r in rows_of if diesel and r.get('RESULTNAME','').upper()=='STAT_TOEL_WERT'),None)
+        def table_read(r,sig):
+            label=r.get('LABEL','')
+            width=WIDTH.get(r.get('DATENTYP','-').split()[-1].lower())
+            if not width:return
+            job='STATUS_LESEN' if uds else 'STATUS_MESSWERTBLOCK_LESEN'
+            arg='LABEL;'+label if uds else 'JA;'+r['ARG']
+            if uds and job not in available and 'STATUS_BLOCK_LESEN' in available:
+                # Bosch UDS DMEs (MSD87, MEVD17, N55/S55): dynamic block F303 by table argument.
+                job,arg='STATUS_BLOCK_LESEN','3;JA;ARG;'+r['ARG']
+            if job in available:probe(job,arg,width,(r.get('RESULTNAME','').upper(),sig))
         for sig,job,_,_ in SIGNALS:
+            if sig==2 and bus_oil:table_read(bus_oil,2)
             if job in available and sig not in signals and (diesel or sig<12):
                 probe(job,'',14 if job=='STATUS_REGENERATION_CSF' else 16)
         if 'STATUS_PEDALWERTGEBER' in available:probe('STATUS_PEDALWERTGEBER','',32)
-        for name,tab in tables(path,{'SG_FUNKTIONEN' if uds else 'MESSWERTETAB'}):
-            for r in tab:
-                key=r.get('RESULTNAME','').upper()
-                label=r.get('LABEL','')
-                sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key,LABEL_MAP.get(label.upper())))
-                if sig is None or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
-                if four and sig in (24,25):continue
-                width=WIDTH.get(r.get('DATENTYP','-').split()[-1].lower())
-                if not width:continue
-                job='STATUS_LESEN' if uds else 'STATUS_MESSWERTBLOCK_LESEN'
-                arg='LABEL;'+label if uds else 'JA;'+r['ARG']
-                if uds and job not in available and 'STATUS_BLOCK_LESEN' in available:
-                    # Bosch UDS DMEs (MSD87, MEVD17, N55/S55): dynamic block F303 by table argument.
-                    job,arg='STATUS_BLOCK_LESEN','3;JA;ARG;'+r['ARG']
-                if job in available:probe(job,arg,width,(key,sig))
+        for r in rows_of:
+            label=r.get('LABEL','')
+            key=r.get('RESULTNAME','').upper()
+            sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key,LABEL_MAP.get(label.upper())))
+            if sig is None or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
+            if four and sig in (24,25):continue
+            table_read(r,sig)
     finally:b.close()
     lines=['N57PROFILE '+('2' if uds else '3'),'name '+ecu,'target %02X'%target,
            'tester '+('F4' if uds else 'F7'),'verified 0','evidence offline-bench-only',

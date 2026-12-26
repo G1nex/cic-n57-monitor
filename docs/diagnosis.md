@@ -109,6 +109,10 @@ Signals covered by KWP, all 26 of the model:
   `PFltLd_mSot`, ash `PFltLd_mAshOilEG`, accelerator pedal `APP_rFlt_mp` and the six cylinder corrections
   `FBC_qDvtCylPhys_01_*`.
 
+Oil temperature on diesels with DDE 6 or later is `Toel`, which BMW's table describes as the value sent on the bus: the one the
+instrument cluster shows. The other candidates are the oil level sensor (`Oz_tempf`, KWP `0458`, UDS `4517`) and `OTSCD_tEngOil`
+(`00C1`) of DDE 6.
+
 RPM and torque are read together through `STATUS_BLOCK_LESEN` (`Epm_nEng` + `ActMod_trq`); they share one
 answer and timestamp and feed the estimated power. The clutch torque layer is not used.
 
