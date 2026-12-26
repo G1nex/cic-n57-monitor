@@ -111,6 +111,9 @@ to USB** copies the sessions to `CFW_DATA/n57-monitor/` on the stick. Columns: `
 Rows with `error` in place of the signal say why the engine did not give a value: `NRC` and the code of its refusal,
 `no reply`, `bad reply` or `failed`, followed by the request.
 
+The log goes on after leaving the app and while the camera or the PDC is on the screen. It ends when it is turned off, or after
+5 minutes without values from the engine.
+
 While the log is on, rows with `lat`, `lon` and `speed` in place of the signal give the position of the car in degrees and its
 speed in km/h, as the CIC reports them.
 

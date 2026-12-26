@@ -24,7 +24,7 @@ car. It links no library and uses no QNX header. There is no link with Android A
 - The entry opens the menu of views. Nothing is sent to the car until a view opens.
 - The first view starts the collector as a CFW job. Both views share one model, so changing from one to the other keeps the values.
 - While no view is in front (menu, camera, PDC, another BMW page) nothing is read, except a CSV log in progress. After 20 s the
-  collector ends; the next view starts it again.
+  collector ends, or after 5 minutes without values while a log is on; the next view starts it again.
 - Back leaves the graphic view and returns to the menu. The screen belongs to CFW, which takes it away for the camera and PDC.
 - If the app fails, CFW ends its process and gives the screen back. The BMW interface is not affected.
 

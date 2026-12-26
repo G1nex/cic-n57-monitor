@@ -2,6 +2,12 @@
 
 Versions follow `N57_VERSION` in `include/n57/core.h`.
 
+## 0.9.2 - The CSV log goes on without the app in front
+
+- The CSV log no longer stops 20 seconds after leaving the app, or when the camera, PDC or another page covers it for longer. It
+  ends when it is turned off, or after 5 minutes without values from the engine, for example with the ignition off.
+- The early end of the log was found by [@AdamOnDrive](https://github.com/AdamOnDrive).
+
 ## Screen editor - Redesign (web only)
 
 - The editor starts with the engine, by its usual name (N47, N57, N54...), and a gallery of ready-made pages drawn with the values

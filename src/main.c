@@ -10,6 +10,7 @@
 #include "n57/ui.h"
 
 #define KEEP_MS 20000u    /* back in the list, the engine stays connected for the next page */
+#define LOG_KEEP_MS 300000u /* a log goes on without a view until the ECU gives nothing for this long */
 #define PAINT_MS 500u     /* BMW rows */
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
 #define PAGE_MS 300u      /* what to read is repeated: the queue may have been full */
@@ -269,13 +270,22 @@ static int start(void)
  return 0;
 }
 static void stop(void){stop_reading();}
+/* A CSV log does not need a view. It ends some time after the ignition: asking for ever could keep the car awake. */
+static int in_use(uint32_t now)
+{
+ unsigned i;
+ if(shown)return 1;
+ if(bmw.m.logging)for(i=0;i<N57_SIGNALS;i++)if(n57_valid(&bmw.m,i,now))return 1;
+ return 0;
+}
 static void tick(uint32_t elapsed)
 {
  char packet[N57_WIRE_MAX];int n;uint32_t now=cfw_time_ms();
  if(reading && running){
   while((n=n57_link_recv(N57_TO_VIEW,packet))>0)n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);
   ask(now);
-  if(!shown && (uint32_t)(now-closed_ms)>=KEEP_MS)stop_reading();
+  if(in_use(now))closed_ms=now;
+  else if((uint32_t)(now-closed_ms)>=(bmw.m.logging?LOG_KEEP_MS:KEEP_MS))stop_reading();
  }
  if(view==GRAPHIC && shown)draw(now,elapsed);
  else if(view==BMW && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_page(0);paint_ms=now;}

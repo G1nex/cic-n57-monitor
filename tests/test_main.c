@@ -113,6 +113,10 @@ int main(void)
   press(12);run(40);assert(seen.page==N57_ENGINE);press(12);run(40);assert(seen.page==N57_SETTINGS);
   press(11);press(11);run(40);assert(seen.page==N57_PAGES);press(11);run(40);assert(seen.page==N57_SETTINGS);
   a->visible(0);a->hmi(CFW_HMI_LIST);
+  /* A log goes on without a view while the engine gives values, and ends 5 minutes after the last one. */
+  {char p[80];int i;
+   for(i=0;i<60;i++){snprintf(p,sizeof p,"N57/1 P 1500 200 %lu 1",(unsigned long)now);n57_link_send(N57_TO_VIEW,p);run(1000);assert(n57_collect_wanted());}
+   run(290000);assert(n57_collect_wanted());}
   /* Position and speed go to the collector while the log runs. */
   {static const unsigned char where[]={0,9,0,'1',0,'2',0,',',0,'-',0,'3',0,0},fast[]={0,9,0,'8',0,'7',0,0},no[]={0,9,0,'0',0,',',0,'0',0,0};
    char p[N57_WIRE_MAX];
@@ -121,6 +125,7 @@ int main(void)
    a->data(230,where,sizeof where);assert(n57_link_recv(N57_TO_COLLECTOR,p) && !strcmp(p,"N57/1 POS 12 -3"));
    a->data(231,fast,sizeof fast);assert(n57_link_recv(N57_TO_COLLECTOR,p) && !strcmp(p,"N57/1 SPEED 87"));
    a->data(238,fast,sizeof fast);assert(!n57_link_recv(N57_TO_COLLECTOR,p));}
+  run(20000);assert(!n57_collect_wanted());
   /* The next start of the app takes the copy of the CIC, and the usual screens come back on request. */
   a->stop();end_job();assert(!a->start() && rows==3);
   a->select(2);assert(at("Identifying ECU")>=0);a->select(at(out));assert(!file[0][0] && at("   standard screens")>=0 && at(out)<0);
