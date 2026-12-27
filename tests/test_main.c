@@ -88,7 +88,7 @@ int main(void)
  a->hmi(CFW_HMI_LIST);
  /* Graphic view on the same session. */
  a->select(0);assert(full==1);assert(!a->open(0,1280,480));a->visible(1);
- run(100);assert(drawn && !strncmp(asked,"N57/1 PAGE 0 ",13) && jobs==2 && !seen.units_cv);
+ run(100);assert(drawn && !strncmp(asked,"N57/1 PAGE 0 ",13) && jobs==2 && !seen.power);
  assert(press(8)==1 && full==1);press(2);assert(full==1);press(2);assert(full==0); /* detail, then out */
  a->visible(0);a->hmi(CFW_HMI_LIST);n=drawn;run(20100);assert(drawn==n && !n57_collect_wanted());
  end_job();assert(jobs==2);

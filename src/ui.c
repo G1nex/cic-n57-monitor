@@ -119,21 +119,25 @@ static void bar_card(N57Ui *u,const N57Model *m,unsigned id,int x,int y,int w,in
  caps(label(p,n57_definition[id].name,16,11,w-30,&lv_font_montserrat_14,MUTED));
  u->values[id]=label(p,"--",16,(h-bh-18-f->line_height)/2+16,w-30,f,TEXT);u->value_fonts[id]=f;
  level(u,p,id,16,h-bh-14,w-32,bh,id==N57_RPM?0.0f:(id==N57_BOOST?0.0f:(float)n57_definition[id].min),
-       id==N57_RPM?rpm_max(m):(id==N57_BOOST?2.5f:id==N57_POWER?(m->units_cv?300.0f:220.0f):
+       id==N57_RPM?rpm_max(m):(id==N57_BOOST?2.5f:id==N57_POWER?220.0f:
        id==N57_TORQUE?(float)(n57_definition[id].max*0.8):id==N57_OIL || id==N57_COOLANT?130.0f:(float)n57_definition[id].max));
  if(id==N57_OIL || id==N57_COOLANT)u->bar_min[id]=40.0f;
+ u->bar_min[id]=(float)n57_convert(m,id,u->bar_min[id]);u->bar_max[id]=(float)n57_convert(m,id,u->bar_max[id]);
 }
 /* Dial scales. Boost is drawn in hundredths of a bar: LVGL meters are integer. */
 typedef struct {int min,max,edge[2];unsigned zone[3];float scale;} Dial;
 static void dial_scale(const N57Model *m,unsigned id,Dial *d)
 {
  static const Dial boost={0,300,{180,255},{CYAN,AMBER,RED},100.0f};
- static const Dial temperature={40,140,{70,120},{CYAN,GREEN,RED},1.0f};
+ static const Dial boost_psi={0,40,{26,37},{CYAN,AMBER,RED},1.0f},boost_kpa={0,320,{180,255},{CYAN,AMBER,RED},1.0f};
+ static const Dial temperature={40,140,{70,120},{CYAN,GREEN,RED},1.0f},fahrenheit={120,280,{158,248},{CYAN,GREEN,RED},1.0f};
+ const char *unit=n57_display_unit(m,id);
  if(id==N57_RPM){
   d->min=0;d->max=!strncmp(m->identity,"DME / ",6)?10000:6000;
   d->edge[0]=d->max*60/100;d->edge[1]=d->max*85/100;
   d->zone[0]=GREEN;d->zone[1]=AMBER;d->zone[2]=RED;d->scale=1.0f;
- }else *d=id==N57_BOOST?boost:temperature;
+ }else if(id==N57_BOOST)*d=!strcmp(unit,"psi")?boost_psi:!strcmp(unit,"kPa")?boost_kpa:boost;
+ else *d=!strcmp(unit,"F")?fahrenheit:temperature;
 }
 static void drive_bars(N57Ui *u,const N57Model *m,const unsigned *ids,unsigned count,int top,int bottom)
 {
@@ -204,7 +208,7 @@ static void meter(N57Ui *u,const N57Model *m,unsigned index,unsigned signal,int 
  scale=lv_meter_add_scale(o);lv_meter_set_scale_ticks(o,scale,41,2,8,lv_color_hex(LINE));
  lv_meter_set_scale_major_ticks(o,scale,5,3,14,lv_color_hex(TEXT),12);
  lv_meter_set_scale_range(o,scale,d.min,d.max,250,145);
- if(signal==N57_BOOST)lv_obj_add_event_cb(o,boost_ticks,LV_EVENT_DRAW_PART_BEGIN,NULL);
+ if(d.scale>1.0f)lv_obj_add_event_cb(o,boost_ticks,LV_EVENT_DRAW_PART_BEGIN,NULL);
  {
   /* Static colour zones: drawn once, the needle repaints only its own area. */
   int edge[4];unsigned z;
@@ -218,7 +222,7 @@ static void meter(N57Ui *u,const N57Model *m,unsigned index,unsigned signal,int 
  u->values[signal]=label(u->screen,"--",x+10,y+size*3/5,size-20,&lv_font_montserrat_48,TEXT);
  u->value_fonts[signal]=&lv_font_montserrat_48;
  lv_obj_set_style_text_align(u->values[signal],LV_TEXT_ALIGN_CENTER,0);
- {lv_obj_t *l=label(u->screen,signal==N57_BOOST?"TURBO / BAR":n57_definition[signal].name,x+10,y+size*3/5+49,size-20,&lv_font_montserrat_14,MUTED);
+ {lv_obj_t *l=label(u->screen,signal==N57_BOOST?(d.scale>1.0f?"TURBO / BAR":!strcmp(n57_display_unit(m,signal),"psi")?"TURBO / PSI":"TURBO / KPA"):n57_definition[signal].name,x+10,y+size*3/5+49,size-20,&lv_font_montserrat_14,MUTED);
  if(signal!=N57_RPM && signal!=N57_BOOST)caps(l);
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);}
 }
@@ -229,10 +233,10 @@ static void set_color(lv_obj_t *o,unsigned rgb)
 static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
 {
  double value=n57_display_value(m,i);
- int two=i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;
+ int decimals=n57_decimals(m,i);
  if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?(spanish?"Activa":"Active"):(spanish?"Inactiva":"Inactive"));
- else if(plain)snprintf(b,128,two?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);
- else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,!spanish && i==N57_POWER && m->units_cv?"PS":
+ else if(plain)snprintf(b,128,"%.*f",decimals,value);
+ else snprintf(b,128,"%.*f %s",decimals,value,!spanish && i==N57_POWER && m->power==N57_POWER_CV?"PS":
                !spanish && !strcmp(n57_display_unit(m,i),"mg/ciclo")?"mg/cycle":n57_display_unit(m,i));
 }
 /* The largest font up to the given one that fits. Unchanged: no repaint, no refit. */
@@ -317,7 +321,8 @@ static void build_page(N57Ui *u,const N57Model *m)
   }
   label(u->screen,"Escala normalizada 0-100%  /  ventana de 5 minutos",26,top+23,w-52,&lv_font_montserrat_14,MUTED);
  }else {
-  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
+  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->power==N57_POWER_CV?"Potencia: CV":m->power==N57_POWER_HP?"Potencia: hp":"Potencia: kW";
+  items[11]=m->units==N57_UNITS_US?"Unidades: F, psi, lb-ft":m->units==N57_UNITS_METRIC?"Unidades: C, bar, Nm":"Unidades: las del coche";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
   items[9]=import;items[10]="Volver a las pantallas de serie";
   items[8]=layouts[m->layout%N57_LAYOUTS];
@@ -327,14 +332,15 @@ static void build_page(N57Ui *u,const N57Model *m)
   items[1]=m->logging?"Registro CSV: activado":"Registro CSV: desactivado";
   items[2]="Exportar registros a USB";items[3]="Reiniciar maximos de sesion";
   for(i=0;i<3;i++){
+   static const unsigned limit[]={N57_COOLANT,N57_OIL,N57_BOOST};
    static const char *names[]={"Aviso personal refrigerante","Aviso personal aceite","Aviso personal turbo"};
-   if(m->limits[i]>0)snprintf(limits[i],sizeof limits[i],"%s: %.1f %s",names[i],m->limits[i],i==2?"bar":"C");
+   if(m->limits[i]>0)snprintf(limits[i],sizeof limits[i],"%s: %.1f %s",names[i],n57_convert(m,limit[i],m->limits[i]),n57_display_unit(m,limit[i]));
    else snprintf(limits[i],sizeof limits[i],"%s: desactivado",names[i]);
    items[4+i]=limits[i];
   }
   tab=0;
   for(i=0;i<N57_SETTINGS_ITEMS;i++)if(n57_setting_visible(m,i)){
-   /* eleven rows must fit between header and tabs */
+   /* twelve rows must fit between header and tabs */
    int row=(bottom-top)/(int)N57_SETTINGS_ITEMS;
    lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,row-3);
    lv_obj_set_style_bg_color(p,lv_color_hex(m->selected==i?SELECT:PANEL),0);
@@ -347,8 +353,8 @@ static void build_page(N57Ui *u,const N57Model *m)
   label(p,n57_definition[m->selected].name,20,20,w-88,&lv_font_montserrat_28,HOT);
   u->values[m->selected]=label(p,"--",20,78,w-88,&lv_font_montserrat_48,TEXT);
   u->value_fonts[m->selected]=&lv_font_montserrat_48;
-  if(m->peak_valid[m->selected])snprintf(meta,sizeof meta,"Maximo de sesion: %.2f %s",m->peaks[m->selected]*
-   (m->selected==N57_POWER && m->units_cv?1.3596216173:1.0),n57_display_unit(m,m->selected));
+  if(m->peak_valid[m->selected])snprintf(meta,sizeof meta,"Maximo de sesion: %.2f %s",n57_convert(m,m->selected,m->peaks[m->selected]),
+   n57_display_unit(m,m->selected));
   else strcpy(meta,"Sin maximo registrado");
   label(p,meta,20,144,w-88,&lv_font_montserrat_20,MUTED);
   snprintf(meta,sizeof meta,"Origen: %s  /  favorito %u de 3",SOURCE_LABEL(m,m->sample[m->selected].source==N57_CIC?"CIC":"Diagnosis"),m->favorite_slot+1);
@@ -381,7 +387,7 @@ static unsigned long build_key(const N57Model *m)
  h=mix(h,&m->page,sizeof m->page);h=mix(h,&m->detail,sizeof m->detail);
  h=mix(h,&m->selected,sizeof m->selected);h=mix(h,&m->demo,sizeof m->demo);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
- h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->logging,sizeof m->logging);
+ h=mix(h,&m->power,sizeof m->power);h=mix(h,&m->units,sizeof m->units);h=mix(h,&m->car_units,sizeof m->car_units);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
  if(m->detail && m->selected<N57_SIGNALS){
   h=mix(h,&m->peak_valid[m->selected],sizeof(unsigned));h=mix(h,&m->peaks[m->selected],sizeof(double));
@@ -455,7 +461,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   unsigned g;
   for(g=0;g<2 && u->gauge[g];g++){
    unsigned id=u->gauge_id[g];int valid=n57_valid(m,id,now),value,cached;
-   float target=valid?(float)m->sample[id].value*u->dial_scale[g]:0.0f;
+   float target=valid?(float)n57_display_value(m,id)*u->dial_scale[g]:0.0f;
    if(target<(float)u->dial_min[g])target=(float)u->dial_min[g];
    if(target>(float)u->dial_max[g])target=(float)u->dial_max[g];
    /* Ease toward the latest sample: ECU data arrives at ~10 Hz, the needle moves every frame. */

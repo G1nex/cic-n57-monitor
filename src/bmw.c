@@ -12,7 +12,7 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
 };
 /* The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
- {"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
+ {"Admision","Admisi\xc3\xb3n"},{"Bateria","Bater\xc3\xad""a"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
  {"presion","presi\xc3\xb3n"},{"Presion","Presi\xc3\xb3n"},{"averias","aver\xc3\xad""as"},{"Averias","Aver\xc3\xad""as"},
  {"Conduccion","Conducci\xc3\xb3n"},{"conexion","conexi\xc3\xb3n"},{"Conexion","Conexi\xc3\xb3n"},
@@ -88,12 +88,11 @@ static void put(List *l,unsigned kind,unsigned checked,unsigned action,unsigned 
 }
 static void number(const N57Bmw *b,unsigned id,double raw,char *out,size_t cap)
 {
- const char *unit=n57_display_unit(&b->m,id);double v=raw;
- if(id==N57_POWER && b->m.units_cv)v*=1.3596216173;
+ const char *unit=n57_display_unit(&b->m,id);
  if(!strcmp(unit,"C"))unit="\xc2\xb0""C";
+ else if(!strcmp(unit,"F"))unit="\xc2\xb0""F";
  else if(!strcmp(unit,"deg"))unit="\xc2\xb0";
- snprintf(out,cap,(id==N57_BOOST || (id>=N57_CORR1 && id<=N57_CORR6) || id==N57_LAMBDA1 || id==N57_LAMBDA2 || id==N57_FUEL_LOW)?"%.2f %s":
-          id==N57_IGNITION?"%.1f %s":"%.0f %s",v,unit);
+ snprintf(out,cap,"%.*f %s",n57_decimals(&b->m,id),n57_convert(&b->m,id,raw),unit);
 }
 static void values(List *l,uint32_t now)
 {
@@ -121,13 +120,16 @@ static void settings(List *l)
 {
  N57Bmw *b=l->b;N57Model *m=&b->m;unsigned i;char line[96];
  if(!b->loaded){put(l,0,0,N57_BMW_NONE,0,m->status);return;}
- put(l,2,m->units_cv,N57_BMW_UNIT,1,"Potencia: CV");
- put(l,2,!m->units_cv,N57_BMW_UNIT,0,"Potencia: kW");
+ put(l,2,m->power==N57_POWER_CV,N57_BMW_UNIT,N57_POWER_CV,"Potencia: CV");
+ put(l,2,m->power==N57_POWER_KW,N57_BMW_UNIT,N57_POWER_KW,"Potencia: kW");
+ put(l,2,m->power==N57_POWER_HP,N57_BMW_UNIT,N57_POWER_HP,"Potencia: hp");
+ put(l,0,0,N57_BMW_UNITS,0,m->units==N57_UNITS_US?"Unidades: \xc2\xb0""F, psi, lb-ft":m->units==N57_UNITS_METRIC?"Unidades: \xc2\xb0""C, bar, Nm":"Unidades: las del coche");
  for(i=0;i<3;i++){
   if(m->available && !(m->available & N57_BIT(alert[i].signal)))continue;
   put(l,1,m->limits[i]>0,N57_BMW_ALERT,i,alert[i].name);
   if(m->limits[i]>0){
-   snprintf(line,sizeof line,i==2?"   Desde %.2f bar":"   Desde %.0f \xc2\xb0""C",m->limits[i]);
+   char value[48];number(b,alert[i].signal,m->limits[i],value,sizeof value);
+   snprintf(line,sizeof line,"   Desde %s",value);
    put(l,0,0,N57_BMW_LIMIT,i,line);
   }
  }
@@ -159,7 +161,8 @@ int n57_bmw_select(N57Bmw *b,unsigned action,unsigned arg)
  case N57_BMW_LOG:n57_client_command(m,&b->client,N57_CMD_LOG);break;
  case N57_BMW_EXPORT:n57_client_command(m,&b->client,N57_CMD_EXPORT);break;
  case N57_BMW_RESET:memset(m->peak_valid,0,sizeof m->peak_valid);break;
- case N57_BMW_UNIT:if(!b->loaded)break;m->units_cv=arg!=0;return 1;
+ case N57_BMW_UNIT:if(!b->loaded)break;if(arg<N57_POWER_UNITS)m->power=arg;return 1;
+ case N57_BMW_UNITS:if(!b->loaded)break;m->units=(m->units+1u)%N57_UNITS_MODES;return 1;
  case N57_BMW_ALERT:if(!b->loaded || arg>2)break;m->limits[arg]=m->limits[arg]>0?0:alert[arg].start;return 1;
  case N57_BMW_LIMIT:
   if(!b->loaded || arg>2)break;

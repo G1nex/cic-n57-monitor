@@ -47,13 +47,13 @@ class RuntimeTests(unittest.TestCase):
         try:
             time.sleep(3)  # Deliberately fill the receiver queue.
             seen=set();kinds=set();deadline=time.monotonic()+6
-            while time.monotonic()<deadline and (seen!=set(range(32)) or not {'T','CAP','LOGSTATE','P'}<=kinds):
+            while time.monotonic()<deadline and (seen!=set(range(32))|{36} or not {'T','CAP','LOGSTATE','P'}<=kinds):
                 try:parts=ui.recv(192).decode().split()
                 except socket.timeout:continue
                 kinds.add(parts[1])
                 if parts[1] in ('S','X'):seen.add(int(parts[2]))
                 if parts[1]=='P':seen.update((0,5))
-            self.assertEqual(seen,set(range(32)))
+            self.assertEqual(seen,set(range(32))|{36})
             self.assertLessEqual({'T','CAP','LOGSTATE'},kinds)
             self.assertIn('P',kinds,'paired acquisition was split by publication/backpressure')
             for command in (b'N57/1 C 1 LOG 1',b'N57/1 C 2 EXPORT'):

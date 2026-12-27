@@ -26,6 +26,7 @@ export const CATALOG = {
   ignition: S('Avance de encendido', 'Ignition advance', 'number', [-20, 50, 30, 40]),
   lambda1: S('Lambda, banco 1', 'Lambda, bank 1', 'number', [0.7, 1.3, 1.05, 1.15]),
   lambda2: S('Lambda, banco 2', 'Lambda, bank 2', 'number', [0.7, 1.3, 1.05, 1.15]),
+  battery: S('Batería', 'Battery', 'number', [10, 16, 14.8, 15.2]),
   soot: S('Hollín del filtro', 'Filter soot', 'bar', [0, 60, 30, 45]),
   ash: S('Ceniza del filtro', 'Filter ash', 'bar', [0, 150, 80, 120]),
   regen: S('Regenerando ahora', 'Regenerating now', 'number', [0, 1, 0.5, 1]),
@@ -40,7 +41,7 @@ export const CATALOG = {
   corr6: S('Corrección cilindro 6', 'Cylinder 6 correction', 'number', mg),
 };
 export const GROUPS = [
-  { id: 'main', keys: ['rpm', 'boost', 'power', 'torque', 'pedal'] },
+  { id: 'main', keys: ['rpm', 'boost', 'power', 'torque', 'pedal', 'battery'] },
   { id: 'temps', keys: ['coolant', 'oil', 'iat', 'egt'] },
   { id: 'air', keys: ['map', 'boost_target', 'baro', 'maf', 'wastegate', 'throttle'] },
   { id: 'fuel', keys: ['rail', 'rail_target', 'injection', 'fuel_low', 'ignition', 'lambda1', 'lambda2'] },

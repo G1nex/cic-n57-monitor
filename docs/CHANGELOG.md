@@ -2,6 +2,17 @@
 
 Versions follow `N57_VERSION` in `include/n57/core.h`.
 
+## 0.9.4 - Units and battery voltage
+
+- **Units** in Settings: as set in the car, metric or US. As set in the car follows the BMW settings for temperature (°C, °F),
+  pressure (bar, kPa, psi) and distance (km, miles; with miles the torque is in lb-ft). It applies to the lists, the graphic view,
+  the dials, the alerts and the pages of the screens file. The CSV log stays in metric units.
+- Power can also be shown in hp.
+- Battery voltage as the engine ECU measures it, for 84 of the 85 engine ECUs: on the Engine page, in the CSV log and as `battery`
+  in the screens file.
+- The package no longer has `dde.profile`, made from one D73N57B0 car before the engine table existed. On that car it took the
+  place of the built-in profile, so the oil temperature of 0.9.3 and the two DPF channels of the CSV log were missing.
+
 ## 0.9.3 - Oil temperature as in the instrument cluster
 
 - On the M47, M57, M67, N47 and N57 diesels with DDE 6 or DDE 7, oil temperature is now the value the engine ECU sends to the

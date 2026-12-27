@@ -22,14 +22,24 @@ int main(void)
  press("RPM: 3000 rpm");assert(find("RPM: 3000 rpm  (max. 3000 rpm)")==0);b.peaks=0;
  b.spanish=1;assert(find("Par motor: 400 Nm")>=0 && find("Potencia estimada: 171 CV")>=0);
  assert(n57_bmw_needed(&b)&N57_BIT(N57_BARO));
- n57_bmw_open(&b,N57_ENGINE);assert(rows()==14 && !strcmp(r[0].text,"Admisi\xc3\xb3n absoluta: 2500 hPa") && !strcmp(r[8].text,"Correcci\xc3\xb3n 1: --"));
+ n57_bmw_open(&b,N57_ENGINE);assert(rows()==15 && find("Bater\xc3\xad""a: --")>=0 && !strcmp(r[0].text,"Admisi\xc3\xb3n absoluta: 2500 hPa") && !strcmp(r[8].text,"Correcci\xc3\xb3n 1: --"));
  n57_bmw_open(&b,N57_DPF);assert(rows()==7 && find("Holl\xc3\xadn: --")==1 && !strcmp(n57_bmw_page_name(&b,N57_DPF),"DPF"));
  packet("N57/1 T Conexion ECU perdida / reintentando identificacion");
  assert(rows()==8 && r[7].action==N57_BMW_NONE);
  /* Settings: nothing can be changed before they are read. */
  b.spanish=0;n57_bmw_open(&b,N57_SETTINGS);assert(rows()==1);b.loaded=1;rows();assert(form);
  i=(unsigned)find("Power: PS");assert(r[i].kind==2 && r[i].checked);
- press("Power: kW");assert(!b.m.units_cv);
+ press("Power: kW");assert(!b.m.power);
+ /* Units: of the car, metric, US. Limits stay in C and bar. */
+ press("Coolant warning");press("Boost warning");assert(find("Units: as set in the car")>=0 && find("   From 2.00 bar")>0);
+ b.m.car_units=N57_CAR_F|N57_CAR_PSI;assert(find("   From 230 \xc2\xb0""F")>0 && find("   From 29.0 psi")>0);
+ n57_bmw_open(&b,N57_DRIVE);assert(find("Coolant: 198 \xc2\xb0""F")>=0 && find("Boost (gauge): 21.8 psi")>=0 && find("Engine torque: 400 Nm")>=0);
+ b.m.car_units=N57_CAR_KPA;assert(find("Boost (gauge): 150 kPa")>=0);
+ n57_bmw_open(&b,N57_SETTINGS);b.m.car_units=N57_CAR_PSI;press("Units: as set in the car");assert(b.m.units==N57_UNITS_METRIC && find("   From 2.00 bar")>0);
+ press("Units: \xc2\xb0""C, bar, Nm");assert(find("Units: \xc2\xb0""F, psi, lb-ft")>=0);
+ press("Power: hp");n57_bmw_open(&b,N57_DRIVE);assert(find("Engine torque: 295 lb-ft")>=0 && find("Estimated power: 169 hp")>=0);
+ n57_bmw_open(&b,N57_SETTINGS);press("Units: \xc2\xb0""F, psi, lb-ft");assert(!b.m.units);b.m.car_units=0;press("Power: kW");
+ press("Coolant warning");press("Boost warning");assert(!b.m.limits[0] && !b.m.limits[2]);
  press("Coolant warning");assert(b.m.limits[0]==110);assert(find("   From 110 \xc2\xb0""C")>0);
  for(i=0;i<4;i++){int at=find("Coolant warning")+1;assert(n57_bmw_select(&b,r[at].action,r[at].arg)==1);}
  assert(b.m.limits[0]==130);{int at=find("Coolant warning")+1;n57_bmw_select(&b,r[at].action,r[at].arg);}assert(b.m.limits[0]==90);

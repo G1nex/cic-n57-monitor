@@ -44,8 +44,8 @@ static void ended(void *);
 static void begin(void)
 {
  uint32_t next=bmw.client.pending.next; /* the collector ignores a command it has already seen */
- N57Model *m=&bmw.m;
- n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;
+ N57Model *m=&bmw.m;unsigned car=m->car_units;
+ n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->car_units=car;m->spanish=bmw.spanish;
  n57_settings_load(m);bmw.loaded=1;
  strcpy(m->status,"Identificando ECU");
  n57_link_clear();n57_collect_run(1);sent_page=N57_PAGES;
@@ -229,7 +229,7 @@ static void visible(int on)
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,power=m->power,units=m->units,layout=m->layout;
  unsigned favorites[3];double limits[3];int command;
  memcpy(favorites,m->favorites,sizeof favorites);memcpy(limits,m->limits,sizeof limits);
  command=n57_key(m,k->key,k->steps,k->pressed);
@@ -237,7 +237,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK)change_screens(command==N57_CMD_IMPORT);
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(power!=m->power || units!=m->units || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }
@@ -290,10 +290,21 @@ static void tick(uint32_t elapsed)
  if(view==GRAPHIC && shown)draw(now,elapsed);
  else if(view==BMW && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_page(0);paint_ms=now;}
 }
-/* Position and speed of the car, only for the CSV log. */
+/* Position and speed of the car, only for the CSV log, and the units set in the car. */
 static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 {
- static int told;char packet[N57_WIRE_MAX];int32_t lat,lon;double speed;
+ static int told,told_units;char packet[N57_WIRE_MAX];int32_t lat,lon;double speed;
+ if(id==239u){
+  static unsigned seen=~0u;unsigned car;int bad=n57_place_units(bytes,size,&car);
+  if(bad?!told_units:car!=seen){
+   char hex[81];unsigned i;
+   for(i=0;i<size && i<40u;i++)snprintf(hex+2*i,3,"%02X",bytes[i]);
+   hex[2*i]=0;cfw_log("units: %s %s",bad?"unknown":"ok",hex);told_units=1;
+  }
+  if(bad)return;
+  seen=bmw.m.car_units=car;if(view==BMW && shown)show_page(0);
+  return;
+ }
  if(id==230u){
   if(n57_place_position(bytes,size,&lat,&lon))return; /* also right after the start of the CIC */
   snprintf(packet,sizeof packet,"N57/1 POS %ld %ld",(long)lat,(long)lon);
@@ -314,7 +325,7 @@ static void language(uint32_t id)
 }
 static const CfwApp app={
  .abi=CFW_APP_ABI,.struct_size=sizeof(CfwApp),.flags=CFW_APP_OWN_UI,.contract=CICFW_UI_CONTRACT,
- .data_mask=CICFW_DATA_LOCATION|CICFW_DATA_SPEED,.data=data,
+ .data_mask=CICFW_DATA_LOCATION|CICFW_DATA_SPEED|CICFW_DATA_UNITS,.data=data,
  .start=start,.stop=stop,.open=open_screen,.visible=visible,.key=key,.tick=tick,
  .select=select_row,.hmi=hmi,.language=language,
 };

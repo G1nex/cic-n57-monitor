@@ -200,6 +200,19 @@ int main(int argc,char **argv){
  snprintf(name,sizeof name,"out/preview/dpf-active-%u.ppm",width);image(name);
  n57_sample(&m,N57_REGEN,0,149000,N57_DEMO);n57_ui_update(&ui,&m,149000);
  assert(has_text(ui.screen,"Inactiva"));
+ {/* US units: dials, limits and the settings page. */
+  unsigned l;m.spanish=0;m.units=N57_UNITS_US;m.power=N57_POWER_HP;m.limits[1]=120;
+  n57_sample(&m,N57_RPM,2600,149000,N57_DEMO);n57_sample(&m,N57_MAP,2300,149000,N57_DEMO);n57_sample(&m,N57_BARO,1000,149000,N57_DEMO);
+  n57_sample(&m,N57_OIL,100,149000,N57_DEMO);n57_sample(&m,N57_COOLANT,90,149000,N57_DEMO);n57_sample(&m,N57_TORQUE,400,149000,N57_DEMO);n57_derive(&m,149000);
+  m.page=N57_DRIVE;
+  for(l=0;l<N57_LAYOUTS;l++){m.layout=l;n57_ui_update(&ui,&m,149000);lv_refr_now(display);
+   if(!l)assert(has_text(ui.screen,"BOOST / PSI") && has_text(ui.screen,"18.9") && has_text(ui.screen,"295 lb-ft"));
+   snprintf(name,sizeof name,"out/preview/us-%u-%u.ppm",l,width);image(name);}
+  m.layout=0;m.page=N57_SETTINGS;n57_ui_update(&ui,&m,149000);lv_refr_now(display);
+  assert(has_text(ui.screen,"Units: F, psi, lb-ft") && has_text(ui.screen,"Oil warning: 248.0 F") && has_text(ui.screen,"Power: hp"));
+  snprintf(name,sizeof name,"out/preview/us-settings-%u.ppm",width);image(name);
+  m.units=0;m.power=N57_POWER_CV;m.limits[1]=0;
+ }
  m.spanish=0;strcpy(m.identity,"DME / MSD80 N53/N54");
  n57_available(&m,N57_BIT(N57_RPM)|N57_BIT(N57_COOLANT)|N57_BIT(N57_OIL)|N57_BIT(N57_MAP)|
     N57_BIT(N57_BARO)|N57_BIT(N57_TORQUE)|N57_BIT(N57_BOOST_TARGET)|N57_BIT(N57_RAIL)|

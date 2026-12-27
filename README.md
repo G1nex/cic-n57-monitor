@@ -138,6 +138,7 @@ which therefore sees the area of the route.
 | 10 | Air mass flow | 33 | Estimated power (derived) |
 | 11 | Injection quantity | 34 | DPF pressure drop, filtered (CSV only) |
 | 12, 13 | Exhaust temperature, DPF inlet temperature | 35 | DPF pressure drop, uncorrected (CSV only) |
+| 36 | Battery voltage | | |
 | 14 | DPF pressure drop (corrected, as INPA/ISTA) | | |
 | 15, 16 | Soot mass, ash mass | | |
 | 17 | Regeneration active | | |
@@ -166,9 +167,13 @@ Needs [CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0 or later 
 | Assign a value to a chart slot | In detail: left picks the slot, right assigns |
 | Close a detail or exit | Back |
 
-**Settings**: power in kW or PS, CSV logging, export logs to USB, reset session peaks, personal coolant,
+**Settings**: power in kW, PS or hp, units (as set in the car, metric or US), CSV logging, export logs to USB, reset session peaks, personal coolant,
 oil and boost alerts, primary or secondary ECU on dual-controller engines, Driving layout,
 import screens from USB and back to the standard screens.
+
+**Units as set in the car** follows the units of the BMW settings: °C or °F, bar, kPa or psi, km or miles. Torque is in lb-ft when
+the car is set to miles. The 2009 CICs do not tell their apps the units: choose metric or US there. The CSV log and the numbers in
+the screens file are always in °C, bar, hPa, Nm, km and kW.
 
 ## How it works
 

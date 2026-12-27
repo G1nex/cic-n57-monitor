@@ -33,8 +33,12 @@ NAMES=[
  'WASTEGATE_1_PWM WASTEGATE_PWM WASTEGATE_1_TASTVERHAELTNIS',
  'KRAFTSTOFF_NIEDERDRUCK KRAFTSTOFFDRUCK_NIEDERDRUCK NIEDERDRUCK']
 PETROL=range(26,32)
+BATTERY=36
+# The voltage the ECU works with; some petrol DMEs only have the one of its own converter.
+BATTERY_RESULTS=('STAT_UBATT_WERT','STAT_UBATT_AD_WANDLER_WERT')
 RESULTS={'STAT_'+key+'_WERT':i for i,n in enumerate(NAMES) for key in n.split()}
 RESULTS.update({r:s for s,j,r,_ in SIGNALS})
+RESULTS.update({'STAT_UBATT_WERT':BATTERY,'STAT_UB_WERT':BATTERY}) # the second one, in STATUS_MESSWERTE of the older petrol DMEs
 LABEL_MAP={l.upper():i for i,l in enumerate(LABELS) if i!=17}
 LABEL_MAP.update({'FBC_QDVTCYLPHYS_01_'+str(i):20+i for i in range(6)})
 # EDC16 (DDE6, M57N2): smooth-running (FBC) quantity correction per physical cylinder.
@@ -64,6 +68,7 @@ def factor(sig,unit):
     if sig in (27,28) and u in ('-','','lambda'):return 1
     if sig==29 and u in ('%','%dk','tps','grad','deg'):return 1
     if sig==30 and u=='%':return 1
+    if sig==BATTERY:return {'v':1,'volt':1,'mv':.001}.get(u)
     if sig==31:return {'hpa':.001,'mbar':.001,'bar':1,'kpa':.01}.get(u)
 
 def read_spec(d,target,uds):
@@ -83,7 +88,7 @@ def prefix(q):
     return '6C10'
 
 # Choose physically plausible test inputs in the monitor's display units.
-TYPICAL=[1800,85,90,1200,1000,150,1300,400,450,35,25,20,350,300,30,12,10,1,70,25]+[0.5]*6+[12,1.0,1.0,20,40,5]+[0,0,30,30]  # 32,33 derived; 34,35 export-only DPF
+TYPICAL=[1800,85,90,1200,1000,150,1300,400,450,35,25,20,350,300,30,12,10,1,70,25]+[0.5]*6+[12,1.0,1.0,20,40,5]+[0,0,30,30,14]  # 32,33 derived; 34,35 export-only DPF
 
 def fit(call,key,n,sig,factor):
     def get(data):
@@ -215,9 +220,13 @@ def generate(item):
             label=r.get('LABEL','')
             key=r.get('RESULTNAME','').upper()
             sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key,LABEL_MAP.get(label.upper())))
-            if sig is None or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
+            if sig is None or sig==BATTERY or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
             if four and sig in (24,25):continue
             table_read(r,sig)
+        for name in BATTERY_RESULTS:
+            for r in rows_of:
+                if BATTERY not in signals and r.get('RESULTNAME','').upper()==name:table_read(r,BATTERY)
+        if BATTERY not in signals and 'STATUS_UBATT' in available:probe('STATUS_UBATT','',32)
     finally:b.close()
     lines=['N57PROFILE '+('2' if uds else '3'),'name '+ecu,'target %02X'%target,
            'tester '+('F4' if uds else 'F7'),'verified 0','evidence offline-bench-only',

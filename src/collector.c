@@ -70,15 +70,16 @@ static void publish(const N57Model *m,const char *status,
   const N57Sample *rpm=&m->sample[N57_RPM],*torque=&m->sample[N57_TORQUE];
   int pair=rpm->quality==N57_VALID && torque->quality==N57_VALID &&
            rpm->stamp==torque->stamp && rpm->source==torque->source;
-  if(slot==N57_TORQUE && pair){*cursor=(*cursor+1u)%(N57_BOOST+3u);continue;}
+  if(slot==N57_TORQUE && pair){*cursor=(*cursor+1u)%(N57_BOOST+4u);continue;}
   if(slot==N57_RPM && pair)snprintf(b,sizeof b,"N57/1 P %.9g %.9g %lu %u",rpm->value,torque->value,(unsigned long)rpm->stamp,rpm->source);
   else if(slot<N57_BOOST)n57_wire_sample(b,sizeof b,slot,&m->sample[slot]);
   else if(slot==N57_BOOST)snprintf(b,sizeof b,"N57/1 T %.95s",status);
   else if(slot==N57_BOOST+1 && !m->available)snprintf(b,sizeof b,"N57/1 I %.95s",identity);
   else if(slot==N57_BOOST+1)snprintf(b,sizeof b,"N57/1 CAP %llx %u %.95s",(unsigned long long)m->available,m->secondary,identity);
+  else if(slot==N57_BOOST+2)n57_wire_sample(b,sizeof b,N57_BATTERY,&m->sample[N57_BATTERY]);
   else snprintf(b,sizeof b,"N57/1 LOGSTATE %u %u",m->logging,m->log_error);
   if(n57_link_send(N57_TO_VIEW,b))break;
-  *cursor=(*cursor+1u)%(N57_BOOST+3u);
+  *cursor=(*cursor+1u)%(N57_BOOST+4u);
  }
 }
 /* CFW_DATA has a profile the user installed; CFW_ASSET the ones of the app. */

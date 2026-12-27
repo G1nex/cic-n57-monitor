@@ -138,6 +138,7 @@ A job refused twice in a row is disabled until another ECU is identified; the se
 Petrol values come from the DME result names: `ZUENDWINKEL_ZYL1` / `ZUENDZEITPUNKT_ZYL1` (ignition),
 `LAMBDA_BANK1/2` or `LAMBDA_ISTWERT_GRUPPE1/2` (lambda), `DROSSELKLAPPENWINKEL` (throttle),
 `WASTEGATE_1_PWM` (wastegate) and `KRAFTSTOFF_NIEDERDRUCK` (low-pressure fuel).
+The battery voltage is `STAT_UBATT_WERT`, or `STAT_UB_WERT` in the `STATUS_MESSWERTE` of the older petrol DMEs.
 
 ```powershell
 cd tools
