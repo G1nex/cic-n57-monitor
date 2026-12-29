@@ -2,6 +2,11 @@
 
 Versions follow `N57_VERSION` in `include/n57/core.h`.
 
+## 0.9.5 - Lambda on diesels
+
+- Lambda measured before the particulate filter, on 26 diesel ECUs (M47, M57, M67, N47, N57, B37 and B47 whose BMW table has it): on
+  the DPF page, in the CSV log and as `lambda1` in the screens file. Above 16, as with the throttle closed, no value is shown (issue 50).
+
 ## 0.9.4 - Units and battery voltage
 
 - **Units** in Settings: as set in the car, metric or US. As set in the car follows the BMW settings for temperature (°C, °F),

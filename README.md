@@ -14,7 +14,7 @@ Runs as an isolated [CFW](https://github.com/josemalm32/cic-plugin-framework) ap
   N20, N63, S55, S63 and more. The ECU is identified automatically and the matching profile is loaded.
 - **Four Driving layouts**: analogue gauges, digital with shift lights, level bars and a minimal view.
 - **Lean rendering**: only what changes is redrawn, needles glide between samples.
-- **Diesel and petrol pages**: DPF soot, ash and regeneration on diesels; ignition advance, lambda,
+- **Diesel and petrol pages**: DPF soot, ash, regeneration and lambda on diesels; ignition advance, lambda,
   throttle, wastegate and low-pressure fuel on petrol engines.
 - **Charts** of any three signals over five minutes.
 - **Personal alerts** for coolant, oil and boost, session peaks, CSV logging with export to USB.

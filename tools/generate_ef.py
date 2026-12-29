@@ -36,6 +36,9 @@ PETROL=range(26,32)
 BATTERY=36
 # The voltage the ECU works with; some petrol DMEs only have the one of its own converter.
 BATTERY_RESULTS=('STAT_UBATT_WERT','STAT_UBATT_AD_WANDLER_WERT')
+# Diesel: lambda measured by the sensor before the particulate filter (issue 50), shown as bank 1.
+LAMBDA=27
+DIESEL_LAMBDA=('STAT_LAMBDA0_WERT','STAT_LAMBDA_WERT')
 RESULTS={'STAT_'+key+'_WERT':i for i,n in enumerate(NAMES) for key in n.split()}
 RESULTS.update({r:s for s,j,r,_ in SIGNALS})
 RESULTS.update({'STAT_UBATT_WERT':BATTERY,'STAT_UB_WERT':BATTERY}) # the second one, in STATUS_MESSWERTE of the older petrol DMEs
@@ -164,7 +167,7 @@ def generate(item):
             if not key.endswith('_WERT'):continue
             sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key))
             if desired and desired[0]==key:sig=desired[1]
-            if sig is None or sig in signals or (not diesel and (12<=sig<=18 or sig in (34,35))) or (diesel and sig in PETROL):continue
+            if sig is None or sig in signals or (not diesel and (12<=sig<=18 or sig in (34,35))) or (diesel and sig in PETROL and not (desired and desired[0]==key)):continue
             if four and sig in (24,25):continue
             if sig==17:
                 try:
@@ -226,6 +229,9 @@ def generate(item):
         for name in BATTERY_RESULTS:
             for r in rows_of:
                 if BATTERY not in signals and r.get('RESULTNAME','').upper()==name:table_read(r,BATTERY)
+        for name in DIESEL_LAMBDA:
+            for r in rows_of:
+                if diesel and LAMBDA not in signals and r.get('RESULTNAME','').upper()==name:table_read(r,LAMBDA)
         if BATTERY not in signals and 'STATUS_UBATT' in available:probe('STATUS_UBATT','',32)
     finally:b.close()
     lines=['N57PROFILE '+('2' if uds else '3'),'name '+ecu,'target %02X'%target,

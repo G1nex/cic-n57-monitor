@@ -75,7 +75,9 @@ static const char ef_D50M47B1[] =
  "job 14 STATUS_MESSWERTBLOCK_LESEN 2C1014CD 6C10\n"
  "value 13 14 2 2 0 0 0.016787 -50.13844\n"
  "job 15 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 15 2 2 0 0 0.002456 0\n";
+ "value 36 15 2 2 0 0 0.002456 0\n"
+ "job 16 STATUS_MESSWERTBLOCK_LESEN 2C1014C2 6C10\n"
+ "value 27 16 2 2 0 0 0.001 0\n";
 static const char ef_D50M57A0[] =
  "N57PROFILE 3\n"
  "name D50M57A0\n"
@@ -184,7 +186,9 @@ static const char ef_D50M57B1[] =
  "job 14 STATUS_MESSWERTBLOCK_LESEN 2C1014CD 6C10\n"
  "value 13 14 2 2 0 0 0.016787 -50.13844\n"
  "job 15 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 15 2 2 0 0 0.002456 0\n";
+ "value 36 15 2 2 0 0 0.002456 0\n"
+ "job 16 STATUS_MESSWERTBLOCK_LESEN 2C1014C2 6C10\n"
+ "value 27 16 2 2 0 0 0.001 0\n";
 static const char ef_D50M57C0[] =
  "N57PROFILE 3\n"
  "name D50M57C0\n"
@@ -344,7 +348,9 @@ static const char ef_D50M57E1[] =
  "job 14 STATUS_MESSWERTBLOCK_LESEN 2C1014CD 6C10\n"
  "value 13 14 2 2 0 0 0.016787 -50.13844\n"
  "job 15 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 15 2 2 0 0 0.002456 0\n";
+ "value 36 15 2 2 0 0 0.002456 0\n"
+ "job 16 STATUS_MESSWERTBLOCK_LESEN 2C1014C2 6C10\n"
+ "value 27 16 2 2 0 0 0.001 0\n";
 static const char ef_D51MM670[] =
  "N57PROFILE 3\n"
  "name D51MM670\n"
@@ -475,7 +481,9 @@ static const char ef_D60M47A0[] =
  "job 20 STATUS_MESSWERTBLOCK_LESEN 2C1000D4 6C10\n"
  "value 15 20 2 2 0 0 0.01 0\n"
  "job 21 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 21 2 2 0 0 0.002456 0\n";
+ "value 36 21 2 2 0 0 0.002456 0\n"
+ "job 22 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 22 2 2 0 0 0.00061 0\n";
 static const char ef_D60M57A0[] =
  "N57PROFILE 3\n"
  "name D60M57A0\n"
@@ -532,7 +540,9 @@ static const char ef_D60M57A0[] =
  "job 22 STATUS_MESSWERTBLOCK_LESEN 2C1000D4 6C10\n"
  "value 15 22 2 2 0 0 0.01 0\n"
  "job 23 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 23 2 2 0 0 0.002456 0\n";
+ "value 36 23 2 2 0 0 0.002456 0\n"
+ "job 24 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 24 2 2 0 0 0.00061 0\n";
 static const char ef_D60M57D0[] =
  "N57PROFILE 3\n"
  "name D60M57D0\n"
@@ -589,7 +599,9 @@ static const char ef_D60M57D0[] =
  "job 22 STATUS_MESSWERTBLOCK_LESEN 2C1000D4 6C10\n"
  "value 15 22 2 2 0 0 0.01 0\n"
  "job 23 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 23 2 2 0 0 0.002456 0\n";
+ "value 36 23 2 2 0 0 0.002456 0\n"
+ "job 24 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 24 2 2 0 0 0.00061 0\n";
 static const char ef_D62M57A0[] =
  "N57PROFILE 3\n"
  "name D62M57A0\n"
@@ -646,7 +658,9 @@ static const char ef_D62M57A0[] =
  "job 22 STATUS_MESSWERTBLOCK_LESEN 2C1000D4 6C10\n"
  "value 15 22 2 2 0 0 0.01 0\n"
  "job 23 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 23 2 2 0 0 0.002456 0\n";
+ "value 36 23 2 2 0 0 0.002456 0\n"
+ "job 24 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 24 2 2 0 0 0.00061 0\n";
 static const char ef_D62M57B0[] =
  "N57PROFILE 3\n"
  "name D62M57B0\n"
@@ -703,7 +717,9 @@ static const char ef_D62M57B0[] =
  "job 22 STATUS_MESSWERTBLOCK_LESEN 2C1000D4 6C10\n"
  "value 15 22 2 2 0 0 0.01 0\n"
  "job 23 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 23 2 2 0 0 0.002456 0\n";
+ "value 36 23 2 2 0 0 0.002456 0\n"
+ "job 24 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 24 2 2 0 0 0.00061 0\n";
 static const char ef_D63MM670[] =
  "N57PROFILE 3\n"
  "name D63MM670\n"
@@ -756,7 +772,9 @@ static const char ef_D63MM670[] =
  "job 20 STATUS_MESSWERTBLOCK_LESEN 2C1000D8 6C10\n"
  "value 14 20 2 2 0 0 0.125002 0\n"
  "job 21 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 21 2 2 0 0 0.002456 0\n";
+ "value 36 21 2 2 0 0 0.002456 0\n"
+ "job 22 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 22 2 2 0 0 0.00061 0\n";
 static const char ef_D63SM670[] =
  "N57PROFILE 3\n"
  "name D63SM670\n"
@@ -809,7 +827,9 @@ static const char ef_D63SM670[] =
  "job 20 STATUS_MESSWERTBLOCK_LESEN 2C1000D8 6C10\n"
  "value 14 20 2 2 0 0 0.125002 0\n"
  "job 21 STATUS_MESSWERTBLOCK_LESEN 2C100093 6C10\n"
- "value 36 21 2 2 0 0 0.002456 0\n";
+ "value 36 21 2 2 0 0 0.002456 0\n"
+ "job 22 STATUS_MESSWERTBLOCK_LESEN 2C10181A 6C10\n"
+ "value 27 22 2 2 0 0 0.00061 0\n";
 static const char ef_D70BX7A0[] =
  "N57PROFILE 2\n"
  "name D70BX7A0\n"
@@ -896,7 +916,9 @@ static const char ef_D70BX7A0[] =
  "job 25 STATUS_LESEN 225594 625594\n"
  "value 23 25 3 2 0 0 0.003052 -100\n"
  "job 26 STATUS_LESEN 225242 625242\n"
- "value 36 26 3 2 0 0 0.001 0\n";
+ "value 36 26 3 2 0 0 0.001 0\n"
+ "job 27 STATUS_LESEN 224AF4 624AF4\n"
+ "value 27 27 3 2 0 0 0.001 0\n";
 static const char ef_D70N47A0[] =
  "N57PROFILE 3\n"
  "name D70N47A0\n"
@@ -957,7 +979,9 @@ static const char ef_D70N47A0[] =
  "job 24 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 24 2 4 0 0 0.001 0\n"
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 25 2 2 0 0 0.001 0\n";
+ "value 36 25 2 2 0 0 0.001 0\n"
+ "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 26 2 2 0 0 0.001 0\n";
 static const char ef_D70N47B0[] =
  "N57PROFILE 3\n"
  "name D70N47B0\n"
@@ -1020,7 +1044,9 @@ static const char ef_D70N47B0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 25 2 4 0 0 0.001 0\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D71N47A0[] =
  "N57PROFILE 3\n"
  "name D71N47A0\n"
@@ -1083,7 +1109,9 @@ static const char ef_D71N47A0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 25 2 4 0 0 0.001 0\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D71N47B0[] =
  "N57PROFILE 3\n"
  "name D71N47B0\n"
@@ -1144,7 +1172,9 @@ static const char ef_D71N47B0[] =
  "job 24 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 24 2 4 0 0 0.001 0\n"
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 25 2 2 0 0 0.001 0\n";
+ "value 36 25 2 2 0 0 0.001 0\n"
+ "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 26 2 2 0 0 0.001 0\n";
 static const char ef_D71N47C0[] =
  "N57PROFILE 3\n"
  "name D71N47C0\n"
@@ -1207,7 +1237,9 @@ static const char ef_D71N47C0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 25 2 4 0 0 0.001 0\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D71N47D0[] =
  "N57PROFILE 3\n"
  "name D71N47D0\n"
@@ -1270,7 +1302,9 @@ static const char ef_D71N47D0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 25 2 4 0 0 0.001 0\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A29 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D72N47A0[] =
  "N57PROFILE 2\n"
  "name D72N47A0\n"
@@ -1357,7 +1391,9 @@ static const char ef_D72N47A0[] =
  "job 25 STATUS_LESEN 225594 625594\n"
  "value 23 25 3 2 0 0 0.003052 -100\n"
  "job 26 STATUS_LESEN 225242 625242\n"
- "value 36 26 3 2 0 0 0.001 0\n";
+ "value 36 26 3 2 0 0 0.001 0\n"
+ "job 27 STATUS_LESEN 224AF4 624AF4\n"
+ "value 27 27 3 2 0 0 0.001 0\n";
 static const char ef_D72N47B0[] =
  "N57PROFILE 3\n"
  "name D72N47B0\n"
@@ -1420,7 +1456,9 @@ static const char ef_D72N47B0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1014B7 6C10\n"
  "value 23 25 2 2 0 0 0.003052 -100\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A2C 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D73N47A0[] =
  "N57PROFILE 3\n"
  "name D73N47A0\n"
@@ -1483,7 +1521,9 @@ static const char ef_D73N47A0[] =
  "job 25 STATUS_MESSWERTBLOCK_LESEN 2C1014B7 6C10\n"
  "value 23 25 2 2 0 0 0.003052 -100\n"
  "job 26 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 26 2 2 0 0 0.001 0\n";
+ "value 36 26 2 2 0 0 0.001 0\n"
+ "job 27 STATUS_MESSWERTBLOCK_LESEN 2C100A2C 6C10\n"
+ "value 27 27 2 2 0 0 0.001 0\n";
 static const char ef_D73N57A0[] =
  "N57PROFILE 2\n"
  "name D73N57A0\n"
@@ -1574,7 +1614,9 @@ static const char ef_D73N57A0[] =
  "job 27 STATUS_LESEN 225596 625596\n"
  "value 25 27 3 2 0 0 0.003052 -100\n"
  "job 28 STATUS_LESEN 225242 625242\n"
- "value 36 28 3 2 0 0 0.001 0\n";
+ "value 36 28 3 2 0 0 0.001 0\n"
+ "job 29 STATUS_LESEN 224AF4 624AF4\n"
+ "value 27 29 3 2 0 0 0.001 0\n";
 static const char ef_D73N57B0[] =
  "N57PROFILE 3\n"
  "name D73N57B0\n"
@@ -1641,7 +1683,9 @@ static const char ef_D73N57B0[] =
  "job 27 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 27 2 4 0 0 0.001 0\n"
  "job 28 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 28 2 2 0 0 0.001 0\n";
+ "value 36 28 2 2 0 0 0.001 0\n"
+ "job 29 STATUS_MESSWERTBLOCK_LESEN 2C100A2C 6C10\n"
+ "value 27 29 2 2 0 0 0.001 0\n";
 static const char ef_D73N57C0[] =
  "N57PROFILE 3\n"
  "name D73N57C0\n"
@@ -1708,7 +1752,9 @@ static const char ef_D73N57C0[] =
  "job 27 STATUS_MESSWERTBLOCK_LESEN 2C1003EB 6C10\n"
  "value 18 27 2 4 0 0 0.001 0\n"
  "job 28 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 28 2 2 0 0 0.001 0\n";
+ "value 36 28 2 2 0 0 0.001 0\n"
+ "job 29 STATUS_MESSWERTBLOCK_LESEN 2C100A2C 6C10\n"
+ "value 27 29 2 2 0 0 0.001 0\n";
 static const char ef_D73N57D0[] =
  "N57PROFILE 3\n"
  "name D73N57D0\n"
@@ -1775,7 +1821,9 @@ static const char ef_D73N57D0[] =
  "job 27 STATUS_MESSWERTBLOCK_LESEN 2C1014B9 6C10\n"
  "value 25 27 2 2 0 0 0.003052 -100\n"
  "job 28 STATUS_MESSWERTBLOCK_LESEN 2C100042 6C10\n"
- "value 36 28 2 2 0 0 0.001 0\n";
+ "value 36 28 2 2 0 0 0.001 0\n"
+ "job 29 STATUS_MESSWERTBLOCK_LESEN 2C100A2C 6C10\n"
+ "value 27 29 2 2 0 0 0.001 0\n";
 static const char ef_D73N57E0[] =
  "N57PROFILE 2\n"
  "name D73N57E0\n"
@@ -1862,7 +1910,9 @@ static const char ef_D73N57E0[] =
  "job 25 STATUS_LESEN 225594 625594\n"
  "value 23 25 3 2 0 0 0.003052 -100\n"
  "job 26 STATUS_LESEN 225242 625242\n"
- "value 36 26 3 2 0 0 0.001 0\n";
+ "value 36 26 3 2 0 0 0.001 0\n"
+ "job 27 STATUS_LESEN 224AF4 624AF4\n"
+ "value 27 27 3 2 0 0 0.001 0\n";
 static const char ef_D75BX7A0[] =
  "N57PROFILE 2\n"
  "name D75BX7A0\n"
@@ -1949,7 +1999,9 @@ static const char ef_D75BX7A0[] =
  "job 25 STATUS_LESEN 225594 625594\n"
  "value 23 25 3 2 0 0 0.003052 -100\n"
  "job 26 STATUS_LESEN 225242 625242\n"
- "value 36 26 3 2 0 0 0.001 0\n";
+ "value 36 26 3 2 0 0 0.001 0\n"
+ "job 27 STATUS_LESEN 224AF4 624AF4\n"
+ "value 27 27 3 2 0 0 0.001 0\n";
 static const char ef_DDE50K47[] =
  "N57PROFILE 3\n"
  "name DDE50K47\n"
